@@ -1,9 +1,9 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "../components/layout/AppLayout";
 import Dashboard from "../modules/dashboard/Dashboard";
 import Login from "../modules/auth/Login";
 import ProtectedRoute from '../components/layout/ProtectedRoute';
+import Employees from '../modules/hrms/Employees';
 
 function ModulePage({ title }: { title: string }) {
   return (
@@ -22,7 +22,7 @@ export default function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Dashboard />} />
 
-        <Route path="/hrms/employees" element={<ModulePage title="Employee Management" />} />
+        <Route path="/hrms/employees" element={<Employees />} />
         <Route path="/hrms/departments" element={<ModulePage title="Department Management" />} />
         <Route path="/hrms/attendance" element={<ModulePage title="Attendance Management" />} />
         <Route path="/hrms/leaves" element={<ModulePage title="Leave Management" />} />
