@@ -20,7 +20,8 @@ export default function Login() {
     const success = login(email, password);
 
     if (success) {
-      navigate('/dashboard', { replace: true });
+    //   navigate('/dashboard', { replace: true });
+    navigate('/select-company', { replace: true });
     } else {
       setError('Invalid email or password.');
     }

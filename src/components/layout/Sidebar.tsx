@@ -66,7 +66,7 @@ interface SidebarProps {
 
 export default function Sidebar({ onNavigate }: SidebarProps) {
   return (
-    <aside className="w-64 min-h-screen bg-[#111c35] text-white flex flex-col shrink-0">
+    <aside className="w-64 min-h-screen bg-[#661646] text-white flex flex-col shrink-0">
       <div className="h-20 flex items-center px-6 border-b border-white/10">
         <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center font-bold text-lg">
           E
@@ -114,6 +114,9 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                   >
                     <Icon size={17} />
                     <span>{item.name}</span>
+
+
+                    
                   </NavLink>
                 );
               })}

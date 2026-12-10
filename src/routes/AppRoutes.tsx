@@ -3,8 +3,10 @@ import AppLayout from "../components/layout/AppLayout";
 import Dashboard from "../modules/dashboard/Dashboard";
 import Login from "../modules/auth/Login";
 import ProtectedRoute from '../components/layout/ProtectedRoute';
-import Employees from '../modules/hrms/Employees';
-
+// import Employees from '../modules/hrms/Employees';
+import CompanySelection from '../modules/auth/CompanySelection';
+import CompanyRoute from '../components/layout/CompanyRoute';
+import Employees from '../modules/hrms/employees/Employees';
 function ModulePage({ title }: { title: string }) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -22,6 +24,7 @@ export default function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Dashboard />} />
 
+        {/* <Route path="/hrms/employees" element={<Employees />} /> */}
         <Route path="/hrms/employees" element={<Employees />} />
         <Route path="/hrms/departments" element={<ModulePage title="Department Management" />} />
         <Route path="/hrms/attendance" element={<ModulePage title="Attendance Management" />} />
@@ -43,20 +46,38 @@ export default function AppRoutes() {
         <Route path="/settings" element={<ModulePage title="Settings" />} />
         <Route path="*" element={<ModulePage title="Page Not Found" />} />
       </Route>
+       {/* Public page */}
+      <Route path="/login" element={<Login />} />
 
-       <Route path="/login" element={<Login />} />
-
+      {/* Login required */}
       <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
+        <Route
+          path="/select-company"
+          element={<CompanySelection />}
+        />
 
-          {/* Keep your existing HRMS, Projects, Safety and ERP routes here */}
+        {/* Company selection required */}
+        <Route element={<CompanyRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+
+            {/* Keep your existing module routes here */}
+          </Route>
         </Route>
       </Route>
 
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route
+        path="/"
+        element={<Navigate to="/dashboard" replace />}
+      />
+
+      <Route
+        path="*"
+        element={<Navigate to="/dashboard" replace />}
+      />
+    
     </Routes>
+
   
   );
 }
