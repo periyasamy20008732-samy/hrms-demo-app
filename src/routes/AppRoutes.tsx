@@ -7,6 +7,7 @@ import ProtectedRoute from '../components/layout/ProtectedRoute';
 import CompanySelection from '../modules/auth/CompanySelection';
 import CompanyRoute from '../components/layout/CompanyRoute';
 import Employees from '../modules/hrms/employees/Employees';
+import Register from "../modules/auth/Register";
 function ModulePage({ title }: { title: string }) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -48,6 +49,7 @@ export default function AppRoutes() {
       </Route>
        {/* Public page */}
       <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
       {/* Login required */}
       <Route element={<ProtectedRoute />}>

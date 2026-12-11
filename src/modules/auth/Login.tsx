@@ -1,29 +1,55 @@
-
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
-import { useAuthStore } from '../../stores/authStore';
+import { useState } from "react";
+import { useNavigate,Link,useLocation } from "react-router-dom";
+import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { useAuthStore } from "../../stores/authStore";
+import axios from "../../api/axios";
+// import { Link } from 'react-router-dom';
+// import { useNavigate, useLocation, Link } from 'react-router-dom';
 
 export default function Login() {
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
+  const location = useLocation();
+const registrationMessage = location.state?.message;
 
-  const [email, setEmail] = useState('admin@example.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError('');
 
-    const success = login(email, password);
+    setError("");
+    setLoading(true);
 
-    if (success) {
-    //   navigate('/dashboard', { replace: true });
-    navigate('/select-company', { replace: true });
-    } else {
-      setError('Invalid email or password.');
+    try {
+      await login(email, password);
+
+      navigate("/select-company", { replace: true });
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        const response = err.response?.data;
+
+        if (response?.errors) {
+          const firstError = Object.values(response.errors)
+            .flat()
+            .find((message) => typeof message === "string");
+
+          setError(
+            typeof firstError === "string"
+              ? firstError
+              : "Please check your login details.",
+          );
+        } else {
+          setError(response?.message || "Invalid email or password.");
+        }
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -35,15 +61,15 @@ export default function Login() {
             <LockKeyhole size={28} />
           </div>
 
-          <h1 className="text-2xl font-bold text-slate-800">
-            HRM Enterprise
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800">HRM Enterprise</h1>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Sign in to your account
-          </p>
+          <p className="mt-2 text-sm text-slate-500">Sign in to your account</p>
         </div>
-
+{registrationMessage && (
+  <p className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+    {registrationMessage}
+  </p>
+)}
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -52,6 +78,7 @@ export default function Login() {
 
             <div className="flex items-center rounded-lg border border-slate-300 px-3">
               <Mail size={18} className="text-slate-400" />
+
               <input
                 type="email"
                 required
@@ -72,7 +99,7 @@ export default function Login() {
               <LockKeyhole size={18} className="text-slate-400" />
 
               <input
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -84,30 +111,32 @@ export default function Login() {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="text-slate-500"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
-          {error && (
-            <p className="text-sm text-red-600">{error}</p>
-          )}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700"
+            disabled={loading}
+            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
-
-        <div className="mt-6 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
-          <p className="font-semibold">Demo Login</p>
-          <p>Email: admin@example.com</p>
-          <p>Password: password123</p>
-        </div>
+        <p className="mt-4 text-center text-sm text-slate-500">
+          Don't have an account?{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-blue-600 hover:text-blue-700"
+          >
+            Create Account
+          </Link>
+        </p>
 
         <p className="mt-6 text-center text-xs text-slate-400">
           HRM Enterprise Platform
