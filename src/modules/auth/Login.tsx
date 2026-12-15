@@ -1,16 +1,14 @@
 import { useState } from "react";
-import { useNavigate,Link,useLocation } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
-import axios from "../../api/axios";
-// import { Link } from 'react-router-dom';
-// import { useNavigate, useLocation, Link } from 'react-router-dom';
+import axios from "axios";
 
 export default function Login() {
   const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
   const location = useLocation();
-const registrationMessage = location.state?.message;
+  const registrationMessage = location.state?.message;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,23 +28,30 @@ const registrationMessage = location.state?.message;
       navigate("/select-company", { replace: true });
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        const response = err.response?.data;
-
-        if (response?.errors) {
-          const firstError = Object.values(response.errors)
-            .flat()
-            .find((message) => typeof message === "string");
-
-          setError(
-            typeof firstError === "string"
-              ? firstError
-              : "Please check your login details.",
-          );
+        if (!err.response) {
+          setError("Unable to connect to the server. Please try again.");
         } else {
-          setError(response?.message || "Invalid email or password.");
+          const response = err.response.data as {
+            message?: string;
+            errors?: Record<string, string[]>;
+          };
+
+          if (response.errors) {
+            const firstError = Object.values(response.errors)
+              .flat()
+              .find((message) => typeof message === "string");
+
+            setError(firstError || "Please check your login details.");
+          } else {
+            setError(response.message || "Invalid email or password.");
+          }
         }
       } else {
-        setError("Something went wrong. Please try again.");
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Something went wrong. Please try again.",
+        );
       }
     } finally {
       setLoading(false);
@@ -65,11 +70,12 @@ const registrationMessage = location.state?.message;
 
           <p className="mt-2 text-sm text-slate-500">Sign in to your account</p>
         </div>
-{registrationMessage && (
-  <p className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
-    {registrationMessage}
-  </p>
-)}
+        {registrationMessage && (
+          <p className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+            {registrationMessage}
+          </p>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -118,7 +124,15 @@ const registrationMessage = location.state?.message;
             </div>
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && (
+            <p
+              role="alert"
+              aria-live="polite"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700"
+            >
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"
@@ -129,7 +143,7 @@ const registrationMessage = location.state?.message;
           </button>
         </form>
         <p className="mt-4 text-center text-sm text-slate-500">
-          Don't have an account?{' '}
+          Don't have an account?{" "}
           <Link
             to="/register"
             className="font-semibold text-blue-600 hover:text-blue-700"

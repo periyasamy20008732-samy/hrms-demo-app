@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+
+import { useEffect, useMemo, useState } from 'react';
 import {
   Users,
   Search,
@@ -8,7 +9,7 @@ import {
 } from 'lucide-react';
 
 import { useAuthStore } from '../../../stores/authStore';
-import { employees } from './employeeData';
+import api from '../../../api/axios';
 import type { Employee } from './types';
 
 export default function Employees() {
@@ -16,39 +17,90 @@ export default function Employees() {
     (state) => state.selectedCompany
   );
 
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  // Filter employees by selected company
-  const companyEmployees = useMemo(() => {
-    return employees.filter(
-      (employee) => employee.companyId === selectedCompany?.id
-    );
-  }, [selectedCompany]);
+  const [viewEmployee, setViewEmployee] = useState<Employee | null>(null);
+
+  // Fetch employees from Laravel API
+  useEffect(() => {
+    if (!selectedCompany?.id) {
+      setEmployees([]);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const fetchEmployees = async () => {
+      try {
+        setLoading(true);
+        setError('');
+
+        const response = await api.get('/employees', {
+          params: {
+            company_id: selectedCompany.id,
+          },
+          signal: controller.signal,
+        });
+
+        const result = response.data.data;
+
+        const employeeList = Array.isArray(result)
+          ? result
+          : Array.isArray(result?.data)
+            ? result.data
+            : [];
+
+        setEmployees(employeeList);
+
+      } catch (err: any) {
+        if (err.code === 'ERR_CANCELED') return;
+
+        setError(
+          err.response?.data?.message ||
+          'Unable to load employees.'
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchEmployees();
+
+    return () => controller.abort();
+
+  }, [selectedCompany?.id]);
 
   // Search and status filtering
-  const filteredEmployees = companyEmployees.filter(
-    (employee) => {
+  const filteredEmployees = useMemo(() => {
+    return employees.filter((employee) => {
+      const query = search.toLowerCase().trim();
+
       const matchesSearch =
-        employee.name.toLowerCase().includes(search.toLowerCase()) ||
-        employee.employeeCode.toLowerCase().includes(search.toLowerCase()) ||
-        employee.email.toLowerCase().includes(search.toLowerCase());
+        employee.name?.toLowerCase().includes(query) ||
+        employee.employeeCode?.toLowerCase().includes(query) ||
+        employee.email?.toLowerCase().includes(query);
 
       const matchesStatus =
         statusFilter === 'All' ||
         employee.status === statusFilter;
 
       return matchesSearch && matchesStatus;
-    }
-  );
+    });
+  }, [employees, search, statusFilter]);
 
-  const [viewEmployee, setViewEmployee] = useState<Employee | null>(null);
-
-  const activeCount = companyEmployees.filter(
+  // Employee statistics
+  const activeCount = employees.filter(
     (employee) => employee.status === 'Active'
   ).length;
 
-  const inactiveCount = companyEmployees.filter(
+  const inactiveCount = employees.filter(
     (employee) => employee.status === 'Inactive'
   ).length;
 
@@ -67,7 +119,9 @@ export default function Employees() {
           </p>
         </div>
 
-        <button className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+        <button
+          className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
           <Plus size={18} />
           Add Employee
         </button>
@@ -81,9 +135,12 @@ export default function Employees() {
             <div className="rounded-lg bg-blue-100 p-3 text-blue-600">
               <Users size={22} />
             </div>
+
             <div>
               <p className="text-sm text-slate-500">Total Employees</p>
-              <h2 className="text-2xl font-bold">{companyEmployees.length}</h2>
+              <h2 className="text-2xl font-bold">
+                {employees.length}
+              </h2>
             </div>
           </div>
         </div>
@@ -141,6 +198,7 @@ export default function Employees() {
 
         </div>
 
+        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
 
@@ -156,7 +214,24 @@ export default function Employees() {
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-              {filteredEmployees.map((employee) => (
+
+              {loading && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
+                    Loading employees...
+                  </td>
+                </tr>
+              )}
+
+              {!loading && error && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-red-500">
+                    {error}
+                  </td>
+                </tr>
+              )}
+
+              {!loading && !error && filteredEmployees.map((employee) => (
                 <tr key={employee.id} className="hover:bg-slate-50">
 
                   <td className="px-5 py-4">
@@ -205,25 +280,25 @@ export default function Employees() {
                 </tr>
               ))}
 
-              {filteredEmployees.length === 0 && (
+              {!loading && !error && filteredEmployees.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
                     No employees found for this company.
                   </td>
                 </tr>
               )}
-            </tbody>
 
+            </tbody>
           </table>
         </div>
 
         <div className="border-t border-slate-200 px-5 py-3 text-sm text-slate-500">
-          Showing {filteredEmployees.length} of {companyEmployees.length} employees
+          Showing {filteredEmployees.length} of {employees.length} employees
         </div>
 
       </div>
 
-      {/* Employee Details */}
+      {/* Employee Details Modal */}
       {viewEmployee && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">

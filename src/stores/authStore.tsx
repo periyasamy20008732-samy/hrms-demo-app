@@ -8,6 +8,7 @@ export interface Company {
   code: string;
   location: string;
   employees: number;
+  employees_count?: number;
   color: string;
 }
 
@@ -15,6 +16,10 @@ interface User {
   id: number;
   name: string;
   email: string;
+  role?: string;
+  company_id?: number | null;
+  status?: string;
+
 }
 
 interface AuthState {
@@ -62,6 +67,9 @@ export const useAuthStore = create<AuthState>()(
             id: user.id,
             name: user.name,
             email: user.email,
+            role: user.role || "user",
+            company_id: user.company_id ?? null,
+            status: user.status || "active",
           },
           selectedCompany: null,
         });
@@ -89,6 +97,9 @@ export const useAuthStore = create<AuthState>()(
             id: user.id,
             name: user.name,
             email: user.email,
+            role: user.role || "user",
+            company_id: user.company_id ?? null,
+            status: user.status || "active",
           },
           selectedCompany: null,
         });
