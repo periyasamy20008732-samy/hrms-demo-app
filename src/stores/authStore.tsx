@@ -35,6 +35,7 @@ interface AuthState {
     password_confirmation: string,
   ) => Promise<void>;
   selectCompany: (company: Company) => void;
+  setSelectedCompany: (company: Company | null) => void;
   logout: () => Promise<void>;
 }
 
@@ -107,6 +108,11 @@ export const useAuthStore = create<AuthState>()(
 
       // Company selection
       selectCompany: (company) => {
+        set({
+          selectedCompany: company,
+        });
+      },
+      setSelectedCompany: (company) => {
         set({
           selectedCompany: company,
         });

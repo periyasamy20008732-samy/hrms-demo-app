@@ -10,7 +10,7 @@ import {
 
 import { useAuthStore } from '../../../stores/authStore';
 import api from '../../../api/axios';
-import type { Employee } from './types';
+import type { Employee } from './types.ts';
 
 export default function Employees() {
   const selectedCompany = useAuthStore(
@@ -55,7 +55,16 @@ export default function Employees() {
             ? result.data
             : [];
 
-        setEmployees(employeeList);
+        setEmployees(employeeList.map((employee: any) => ({
+          ...employee,
+          name:
+            employee.name ||
+            [employee.first_name, employee.last_name].filter(Boolean).join(' '),
+          employeeCode: employee.employeeCode || String(employee.id),
+          status: employee.status
+            ? employee.status.charAt(0).toUpperCase() + employee.status.slice(1).toLowerCase()
+            : 'Active',
+        })));
 
       } catch (err: any) {
         if (err.code === 'ERR_CANCELED') return;

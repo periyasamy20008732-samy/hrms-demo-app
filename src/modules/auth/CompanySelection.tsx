@@ -4,8 +4,6 @@ import {
   Building2,
   MapPin,
   Users,
-  ArrowRight,
-  CheckCircle2,
   LogOut,
 } from 'lucide-react';
 
@@ -36,7 +34,6 @@ export default function CompanySelection() {
   const user = useAuthStore((state) => state.user);
 
   const [companies, setCompanies] = useState<Company[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [role, setRole] = useState(user?.role || '');
@@ -84,15 +81,8 @@ export default function CompanySelection() {
     fetchCompanies();
   }, []);
 
-  const handleContinue = () => {
-    const company = companies.find(
-      (item) => item.id === selected
-    );
-
-    if (!company) return;
-
+  const handleCompanySelect = (company: Company) => {
     selectCompany(company);
-
     navigate('/dashboard', { replace: true });
   };
 
@@ -172,26 +162,13 @@ export default function CompanySelection() {
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 
             {companies.map((company) => {
-              const isSelected = selected === company.id;
-
               return (
                 <button
                   key={company.id}
                   type="button"
-                  onClick={() => setSelected(company.id)}
-                  className={`relative rounded-2xl border-2 bg-white p-6 text-left transition hover:-translate-y-1 hover:shadow-lg ${
-                    isSelected
-                      ? 'border-blue-600 shadow-md'
-                      : 'border-transparent shadow-sm hover:border-slate-300'
-                  }`}
+                  onClick={() => handleCompanySelect(company)}
+                  className="relative rounded-2xl border-2 border-transparent bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-blue-600 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
-                  {isSelected && (
-                    <CheckCircle2
-                      className="absolute right-5 top-5 text-blue-600"
-                      size={22}
-                    />
-                  )}
-
                   <div
                     className={`mb-5 flex h-14 w-14 items-center justify-center rounded-xl ${company.color}`}
                   >
@@ -238,24 +215,6 @@ export default function CompanySelection() {
               No companies are assigned to your account.
               Please contact your administrator.
             </p>
-          </div>
-        )}
-
-        {/* Continue */}
-        {!loading && !error && companies.length > 0 && (
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-xl bg-white p-5 shadow-sm sm:flex-row">
-            <p className="text-sm text-slate-500">
-              Please select a company to access its workspace.
-            </p>
-
-            <button
-              onClick={handleContinue}
-              disabled={selected === null}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto"
-            >
-              Continue
-              <ArrowRight size={18} />
-            </button>
           </div>
         )}
 
